@@ -1,111 +1,74 @@
-# Statistical Arbitrage through Cointegration-Based Pair Trading
+# Statistical Arbitrage via Cointegration Analysis
 
-An empirical investigation into whether highly correlated assets necessarily form profitable statistical arbitrage opportunities. This project evaluates multiple economically related asset pairs using correlation analysis, cointegration testing, stationarity diagnostics, mean-reversion analysis, and spread-based trading strategies.
+An empirical investigation into whether economically related assets exhibit statistically exploitable mean-reverting relationships using correlation analysis, cointegration testing, stationarity diagnostics, and spread-based trading strategies.
 
 ---
 
 ## Overview
 
-Pair trading is one of the most widely studied statistical arbitrage strategies. The core idea is that economically related assets should maintain a stable long-run relationship, causing temporary deviations to eventually revert toward equilibrium.
+Statistical arbitrage is a quantitative trading approach that seeks to exploit temporary pricing dislocations between related financial assets. One of its most widely studied implementations is **pair trading**, where deviations from an expected long-run relationship are treated as potential trading opportunities.
 
-A common misconception is that highly correlated assets automatically constitute attractive pair-trading candidates. This project demonstrates that correlation alone can be misleading and that cointegration provides a more reliable framework for identifying statistically valid mean-reverting relationships.
+A common assumption is that highly correlated assets form attractive pair-trading candidates. This project tests that assumption by comparing correlation with more rigorous statistical measures such as cointegration, stationarity, and mean-reversion characteristics.
 
-Using market data spanning equities, commodities, and cryptocurrencies, this study evaluates whether economically intuitive pairs exhibit statistically exploitable mean reversion.
-
----
-
-## Research Questions
-
-1. Does high return correlation imply cointegration?
-2. Which candidate pair exhibits the strongest mean-reverting behavior?
-3. Does faster mean reversion translate into superior trading performance?
-4. Is correlation an effective pair-selection criterion for statistical arbitrage?
+Using five years of market data spanning equities, commodities, and cryptocurrencies, this study evaluates whether economic similarity alone is sufficient for identifying statistically valid arbitrage opportunities.
 
 ---
 
 ## Candidate Pairs
 
-| Pair       | Motivation                                        |
-| ---------- | ------------------------------------------------- |
-| NVDA – AMD | Competing semiconductor firms                     |
-| TSLA – BYD | Global electric vehicle manufacturers             |
-| GLD – SLV  | Precious metals with common macroeconomic drivers |
-| BTC – ETH  | Dominant cryptocurrencies                         |
-| ASML – TSM | Semiconductor supply-chain linkage                |
+| Pair       | Motivation                                |
+| ---------- | ----------------------------------------- |
+| NVDA – AMD | Competing semiconductor firms             |
+| TSLA – BYD | Global electric vehicle manufacturers     |
+| GLD – SLV  | Precious metals with common macro drivers |
+| BTC – ETH  | Leading cryptocurrencies                  |
+| ASML – TSM | Semiconductor supply-chain linkage        |
 
-Sample Period: **January 2020 – June 2025**
+**Sample Period:** January 2020 – June 2025
 
 ---
 
 ## Methodology
 
-The analysis pipeline consists of:
+### Analysis Pipeline
 
-1. Return correlation analysis
-2. Engle-Granger cointegration testing
-3. Augmented Dickey-Fuller (ADF) stationarity testing
-4. Hedge ratio estimation using OLS
-5. Spread construction
-6. Mean-reversion half-life estimation
-7. Z-score based signal generation
-8. Strategy backtesting and performance evaluation
+1. Download historical adjusted closing prices using Yahoo Finance.
+2. Compute daily log returns and return correlations.
+3. Test candidate pairs for cointegration using the Engle-Granger framework.
+4. Estimate hedge ratios via Ordinary Least Squares (OLS).
+5. Construct stationary spreads.
+6. Validate stationarity using the Augmented Dickey-Fuller (ADF) test.
+7. Estimate mean-reversion half-life.
+8. Generate z-score based trading signals.
+9. Backtest a simple spread-trading strategy.
+10. Evaluate risk-adjusted performance using Sharpe ratio.
 
-### Correlation
+### Statistical Metrics
 
-Daily log returns are computed as:
-
-[
-r_t = \ln\left(\frac{P_t}{P_{t-1}}\right)
-]
-
-Correlation measures short-term co-movement between assets.
-
-### Cointegration
-
-Cointegration is evaluated using the Engle-Granger framework.
-
-The hedge ratio is estimated via:
-
-[
-y_t = \alpha + \beta x_t + \varepsilon_t
-]
-
-and the spread is constructed as:
-
-[
-S_t = y_t - \beta x_t
-]
-
-### Stationarity
-
-Spread stationarity is validated using the Augmented Dickey-Fuller (ADF) test.
-
-### Mean-Reversion Half-Life
-
-The speed of reversion is estimated through:
-
-[
-\Delta S_t = \alpha + \theta S_{t-1} + \varepsilon_t
-]
-
-with half-life:
-
-[
-HL = \frac{-\ln(2)}{\theta}
-]
-
-### Trading Strategy
-
-Signals are generated using spread z-scores:
-
-* Long spread when ( z < -2 )
-* Short spread when ( z > 2 )
-
-Performance is evaluated using annualized returns and Sharpe ratios.
+* **Correlation** — Measures short-term co-movement between asset returns.
+* **Cointegration Test** — Evaluates the existence of a stable long-run equilibrium relationship.
+* **ADF Test** — Validates spread stationarity.
+* **Half-Life** — Estimates the speed of mean reversion.
+* **Hurst Exponent** — Measures long-term persistence versus mean reversion.
+* **Sharpe Ratio** — Evaluates risk-adjusted strategy performance.
 
 ---
 
-## Key Results
+## Trading Strategy
+
+A spread is constructed using the estimated hedge ratio between two assets.
+
+Trading signals are generated using the spread z-score:
+
+* **Long Spread:** z-score < -2
+* **Short Spread:** z-score > 2
+* **Exit:** Mean reversion toward equilibrium
+
+Strategy performance is evaluated using annualized returns and Sharpe ratios.
+
+---
+
+## Results
 
 | Pair     | Correlation | Cointegration p-value | ADF p-value | Half-Life | Sharpe |
 | -------- | ----------- | --------------------- | ----------- | --------- | ------ |
@@ -113,53 +76,93 @@ Performance is evaluated using annualized returns and Sharpe ratios.
 | TSLA–BYD | 0.133       | 0.020                 | 0.005       | 29.6      | 1.098  |
 | GLD–SLV  | 0.757       | 0.667                 | 0.421       | 148.7     | 1.278  |
 | BTC–ETH  | 0.827       | 0.836                 | 0.639       | 569.4     | 0.314  |
-| ASML–TSM | 0.701       | 0.517                 | 0.276       | 124.3     | -0.201 |
+| ASML–TSM | 0.701       | 0.517                 | 0.276       | -0.201    |        |
 
 ---
 
-## Main Findings
+## Key Findings
 
 * High correlation does **not** imply cointegration.
+* Several highly correlated pairs failed both cointegration and stationarity tests.
 * TSLA–BYD was the only pair exhibiting statistically significant evidence of both cointegration and stationarity.
 * Faster mean-reverting spreads generally produced stronger risk-adjusted performance.
 * Correlation alone proved unreliable as a pair-selection criterion.
 
-### Core Insight
+### Main Insight
 
 The strongest statistical arbitrage candidate was **not** the most highly correlated pair. Instead, long-run equilibrium relationships identified through cointegration provided substantially stronger evidence of tradable mean-reverting behavior.
+
+---
+
+## Visualizations
+
+The project includes:
+
+* Normalized price comparisons
+* Spread dynamics
+* Z-score evolution
+* Rolling correlations
+* Rolling cointegration stability
+* Correlation vs Sharpe analysis
+* Half-life vs Sharpe analysis
+
+All figures are automatically exported to:
+
+```text
+report_assets/pairs_trading_cointegration/
+```
 
 ---
 
 ## Repository Structure
 
 ```text
-pairs_trading_cointegration/
+cointegration-arbitrage/
 │
-├── report_assets/
-│   └── pairs_trading_cointegration/
-│       ├── normalized_prices_*.png
-│       ├── spread_*.png
-│       ├── rolling_corr_*.png
-│       ├── rolling_cointegration_*.png
-│       ├── correlation_vs_sharpe.png
-│       ├── half_life_vs_sharpe.png
-│       └── final_results.csv
+├── main.ipynb
+├── README.md
+├── Cointegration_Analysis.pdf
 │
-├── pairs_trading_cointegration.ipynb
-├── report.pdf
-└── README.md
+└── report_assets/
+    └── pairs_trading_cointegration/
+        ├── normalized_prices_*.png
+        ├── spread_*.png
+        ├── zscore_*.png
+        ├── rolling_corr_*.png
+        ├── rolling_cointegration_*.png
+        ├── correlation_vs_sharpe.png
+        ├── half_life_vs_sharpe.png
+        ├── final_results.csv
+        └── final_results.tex
 ```
 
 ---
 
-## Technologies Used
+## Installation
 
-* Python
-* NumPy
-* Pandas
-* Matplotlib
-* Statsmodels
-* yFinance
+```bash
+pip install numpy pandas matplotlib yfinance statsmodels scikit-learn
+```
+
+---
+
+## Usage
+
+Run the notebook:
+
+```bash
+jupyter notebook main.ipynb
+```
+
+or execute all cells sequentially.
+
+The notebook automatically:
+
+* Downloads data
+* Performs statistical analysis
+* Generates figures
+* Exports results
+* Saves report assets
 
 ---
 
@@ -167,11 +170,11 @@ pairs_trading_cointegration/
 
 * Dynamic hedge-ratio estimation
 * Transaction cost modelling
-* Regime-aware signal generation
+* Regime-aware pair selection
+* Kalman Filter based spread estimation
 * Larger cross-sectional asset universe
 * Out-of-sample validation
-* Kalman filter based pair trading
-* Machine learning driven spread forecasting
+* Machine learning based signal generation
 
 ---
 
@@ -180,4 +183,4 @@ pairs_trading_cointegration/
 **Anshuman Mishra**
 Indian Institute of Technology Madras
 
-Quantitative Research | Statistical Learning | Financial Data Analysis
+Quantitative Research • Statistical Learning • Financial Data Analysis
